@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste Candidats - Cours Supérieur</title>
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --surface: #ffffff;
+            --primary: #1a73e8;
+            --primary-dark: #1557b0;
+            --text: #1f2937;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1), 0 4px 10px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.2s ease;
+            --pas-encore: #fef2f2;
+            --pas-encore-text: #dc2626;
+            --pas-encore-dot: #ef4444;
+            --en-cours: #fffbeb;
+            --en-cours-text: #d97706;
+            --en-cours-dot: #f59e0b;
+            --termine: #f0fdf4;
+            --termine-text: #16a34a;
+            --termine-dot: #22c55e;
+            --male-bg: #eff6ff;
+            --male-text: #2563eb;
+            --female-bg: #fdf2f8;
+            --female-text: #db2777;
+            --commune-stripe: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 40%, #1a4b8c 100%);
+            color: #fff;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .header-subtitle {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .header-badge {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Main container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 24px;
+        }
+
+        /* Stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: transform var(--transition), box-shadow var(--transition);
+            cursor: default;
+            border: 1px solid var(--border);
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .stat-icon.total {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+        .stat-icon.male {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+        .stat-icon.female {
+            background: #fdf2f8;
+            color: #db2777;
+        }
+        .stat-icon.pas-encore {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        .stat-icon.en-cours {
+            background: #fffbeb;
+            color: #d97706;
+        }
+        .stat-icon.termine {
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .stat-number {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        /* Filters section */
+        .filters-section {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .filters-section label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+        .search-wrapper {
+            position: relative;
+            flex: 1 1 280px;
+            min-width: 200px;
+        }
+        .search-wrapper input {
+            width: 100%;
+            padding: 10px 14px 10px 40px;
+            border: 2px solid var(--border);
+            border-radius: 25px;
+            font-size: 0.9rem;
+            transition: all var(--transition);
+            background: #f9fafb;
+            font-family: inherit;
+        }
+        .search-wrapper input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+            background: #fff;
+        }
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            pointer-events: none;
+            font-size: 1rem;
+        }
+        .filter-select {
+            padding: 10px 32px 10px 12px;
+            border: 2px solid var(--border);
+            border-radius: 25px;
+            font-size: 0.85rem;
+            background: #f9fafb;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: inherit;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            min-width: 130px;
+        }
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+            background: #fff;
+        }
+        .btn-reset {
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid #d1d5db;
+            background: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all var(--transition);
+            color: #4b5563;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+        .btn-reset:hover {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
+        .results-count {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            margin-left: auto;
+        }
+        .results-count strong {
+            color: var(--primary);
+        }
+
+        /* Table container */
+        .table-container {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .table-scroll {
+            overflow-x: auto;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            min-width: 900px;
+        }
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        thead th {
+            background: #f1f5f9;
+            padding: 13px 14px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #475569;
+            border-bottom: 2px solid #dde4ed;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+            transition: background var(--transition);
+        }
+        thead th:hover {
+            background: #e2e8f0;
+        }
+        thead th.sorted {
+            background: #dbeafe;
+            color: var(--primary);
+        }
+        thead th .sort-arrow {
+            display: inline-block;
+            margin-left: 4px;
+            font-size: 0.7rem;
+            transition: transform var(--transition);
+        }
+        thead th.sorted-desc .sort-arrow {
+            transform: rotate(180deg);
+        }
+        tbody td {
+            padding: 11px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+        tbody tr {
+            transition: background var(--transition);
+        }
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+        tbody tr:nth-child(even) {
+            background: #fafbfc;
+        }
+        tbody tr:nth-child(even):hover {
+            background: #f1f5f9;
+        }
+        .commune-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #eff6ff;
+            color: #1e40af;
+            white-space: nowrap;
+            letter-spacing: 0.2px;
+        }
+        .sexe-badge {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-align: center;
+            line-height: 32px;
+        }
+        .sexe-badge.m {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+        .sexe-badge.f {
+            background: #fdf2f8;
+            color: #db2777;
+        }
+        .offrande-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 14px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+        .offrande-badge.pas-encore {
+            background: var(--pas-encore);
+            color: var(--pas-encore-text);
+        }
+        .offrande-badge.en-cours {
+            background: var(--en-cours);
+            color: var(--en-cours-text);
+        }
+        .offrande-badge.termine {
+            background: var(--termine);
+            color: var(--termine-text);
+        }
+        .row-num {
+            color: #9ca3af;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-align: center;
+            width: 40px;
+        }
+        .no-results {
+            text-align: center;
+            padding: 50px 20px;
+            color: #9ca3af;
+        }
+        .no-results .icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        .no-results p {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 16px;
+            color: #9ca3af;
+            font-size: 0.75rem;
+            letter-spacing: 0.3px;
+        }
+
+        /* Scrollbar styling */
+        .table-scroll::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .table-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 3px;
+        }
+        .table-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .table-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-inner {
+                flex-direction: column;
+                text-align: center;
+            }
+            .header h1 {
+                font-size: 1.1rem;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+            .stat-card {
+                padding: 12px 14px;
+                gap: 8px;
+            }
+            .stat-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 16px;
+                border-radius: 8px;
+            }
+            .stat-number {
+                font-size: 1.2rem;
+            }
+            .stat-label {
+                font-size: 0.65rem;
+            }
+            .filters-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-select {
+                width: 100%;
+            }
+            .btn-reset {
+                width: 100%;
+                text-align: center;
+            }
+            .results-count {
+                margin-left: 0;
+                text-align: center;
+            }
+            table {
+                font-size: 0.78rem;
+            }
+            thead th,
+            tbody td {
+                padding: 8px 10px;
+            }
+        }
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+            .stat-card {
+                padding: 10px;
+                gap: 6px;
+            }
+            .stat-number {
+                font-size: 1rem;
+            }
+            .header h1 {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="header-logo">
+                <div class="header-icon">📋</div>
+                <div>
+                    <h1>Liste Candidats Cours Supérieur</h1>
+                    <div class="header-subtitle">Fichier de suivi des inscriptions</div>
+                </div>
+            </div>
+            <div class="header-badge" id="headerTotal">Total: --</div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-icon total">👥</div>
+                <div class="stat-info">
+                    <span class="stat-number" id="statTotal">--</span>
+                    <span class="stat-label">Total</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon male">♂️</div>
+                <div class="stat-info">
+                    <span class="stat-number" id="statHommes">--</span>
+                    <span class="stat-label">Hommes</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon female">♀️</div>
+                <div class="stat-info">
+                    <span class="stat-number" id="statFemmes">--</span>
+                    <span class="stat-label">Femmes</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon pas-encore">⏳</div>
+                <div class="stat-info">
+                    <span class="stat-number" id="statPasEncore">--</span>
+                    <span class="stat-label">Pas Encore</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon en-cours">🔄</div>
+                <div class="stat-info">
+                    <span class="stat-number" id="statEnCours">--</span>
+                    <span class="stat-label">En Cours</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon termine">✅</div>
+                <div class="stat-info">
+                    <span class="stat-number" id="statTermine">--</span>
+                    <span class="stat-label">Terminé</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-section" id="filtersSection">
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Rechercher par nom, postnom, prénom...">
+            </div>
+            <select class="filter-select" id="filterCommune">
+                <option value="">Toutes les communes</option>
+            </select>
+            <select class="filter-select" id="filterSexe">
+                <option value="">Tous les sexes</option>
+                <option value="M">Homme (M)</option>
+                <option value="F">Femme (F)</option>
+            </select>
+            <select class="filter-select" id="filterOffrande">
+                <option value="">Tous les statuts</option>
+                <option value="PAS ENCORE">Pas Encore</option>
+                <option value="EN COURS">En Cours</option>
+                <option value="TERMINE">Terminé</option>
+            </select>
+            <button class="btn-reset" id="btnReset">🔄 Réinitialiser</button>
+            <span class="results-count" id="resultsCount">Affichage : <strong>--</strong></span>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <div class="table-scroll" id="tableScroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="sorted sorted-asc" data-sort="index" style="width:50px;text-align:center;">#<span class="sort-arrow">▲</span></th>
+                            <th data-sort="nom">Nom<span class="sort-arrow">▲</span></th>
+                            <th data-sort="postnom">Postnom<span class="sort-arrow">▲</span></th>
+                            <th data-sort="prenom">Prénom<span class="sort-arrow">▲</span></th>
+                            <th data-sort="sexe" style="text-align:center;">Sexe<span class="sort-arrow">▲</span></th>
+                            <th data-sort="commune">Commune<span class="sort-arrow">▲</span></th>
+                            <th data-sort="offrande">Offrande<span class="sort-arrow">▲</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+                <div class="no-results" id="noResults" style="display:none;">
+                    <div class="icon">🔍</div>
+                    <p>Aucun résultat trouvé</p>
+                </div>
+            </div>
+        </div>
+        <div class="footer">
+            Données issues du fichier <strong>liste cours sup.xlsx</strong> — Mis à jour le 03/05/2026
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ============================================================
+            // DONNÉES COMPLÈTES EXTRAITES DU FICHIER EXCEL
+            // ============================================================
+            const candidatsData = [
+                // BANDAL: 7
+                { nom: "GRACIA", postnom: "PEDRO", prenom: "MAYI", sexe: "M", commune: "BANDAL",
+                offrande: "PAS ENCORE" },
+                { nom: "ILUNGA", postnom: "KAYEMBE", prenom: "JEAN CLAUDE", sexe: "M", commune: "BANDAL",
+                    offrande: "PAS ENCORE" },
+                { nom: "MANZABE", postnom: "MOTINGEA", prenom: "ABDOULAY LAMBERT", sexe: "M", commune: "BANDAL",
+                    offrande: "PAS ENCORE" },
+                { nom: "PEZO", postnom: "MAYALA", prenom: "AIKA", sexe: "M", commune: "BANDAL",
+                offrande: "PAS ENCORE" },
+                { nom: "TOLANGA", postnom: "LIFAFU", prenom: "JANVIER", sexe: "M", commune: "BANDAL",
+                    offrande: "PAS ENCORE" },
+                { nom: "VANGOLA", postnom: "MBILI", prenom: "AKENATHON", sexe: "M", commune: "BANDAL",
+                offrande: "EN COURS" },
+
+                // BANDUNDU: 2
+                { nom: "KOM", postnom: "LAMFUM", prenom: "LE PETIT", sexe: "M", commune: "BANDUNDU",
+                    offrande: "PAS ENCORE" },
+                { nom: "BOOMBE", postnom: "BOKOSO", prenom: "DJENI DOLCK", sexe: "M", commune: "BANDUNDU",
+                    offrande: "PAS ENCORE" },
+
+                // BARUMBU: 2
+                { nom: "EMONGO", postnom: "OLOKO", prenom: "BACHELAR", sexe: "M", commune: "BARUMBU",
+                    offrande: "PAS ENCORE" },
+                { nom: "SISIYATO", postnom: "BASOMBOLI", prenom: "DIEU MERCI", sexe: "M", commune: "BARUMBU",
+                    offrande: "PAS ENCORE" },
+
+                // BUMBU 1: 10
+                { nom: "DILUMBU", postnom: "NDOPETELO", prenom: "MARDOCHE", sexe: "M", commune: "BUMBU 1",
+                    offrande: "EN COURS" },
+                { nom: "DILUMBU", postnom: "ZEBA", prenom: "ANELKA", sexe: "M", commune: "BUMBU 1",
+                offrande: "PAS ENCORE" },
+                { nom: "KIAKU", postnom: "KIANGEBENI", prenom: "HYPPOLITE", sexe: "M", commune: "BUMBU 1",
+                    offrande: "PAS ENCORE" },
+                { nom: "KITANTU", postnom: "MUNSEKI", prenom: "FANNY", sexe: "F", commune: "BUMBU 1",
+                offrande: "EN COURS" },
+                { nom: "MANDIANGU", postnom: "MASALA", prenom: "NATHANAEL", sexe: "M", commune: "BUMBU 1",
+                    offrande: "TERMINE" },
+                { nom: "MBANDIANGANI", postnom: "KUNDA", prenom: "CHARLY", sexe: "M", commune: "BUMBU 1",
+                    offrande: "PAS ENCORE" },
+                { nom: "MBELANI", postnom: "ALUMA", prenom: "ENIC", sexe: "M", commune: "BUMBU 1",
+                offrande: "TERMINE" },
+                { nom: "MBELANI", postnom: "LUYINDULA", prenom: "TRACY", sexe: "F", commune: "BUMBU 1",
+                    offrande: "EN COURS" },
+                { nom: "NGESUNDIDI", postnom: "KANU", prenom: "IDRISSA", sexe: "M", commune: "BUMBU 1",
+                    offrande: "PAS ENCORE" },
+                { nom: "NLANDU", postnom: "NSIALA", prenom: "NANCY", sexe: "F", commune: "BUMBU 1",
+                offrande: "EN COURS" },
+
+                // BUMBU 2: 5
+                { nom: "KIASUNGU", postnom: "NSANDA", prenom: "KAREKA", sexe: "M", commune: "BUMBU 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "MABIENGUA", postnom: "MATONDO", prenom: "BELANGE", sexe: "F", commune: "BUMBU 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "MABIENGUA", postnom: "NZAKU", prenom: "BETTY", sexe: "F", commune: "BUMBU 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "MULENDA", postnom: "MPOYI", prenom: "DOBLING", sexe: "M", commune: "BUMBU 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "SHOYAKA", postnom: "LOHAKA", prenom: "ARNOLD", sexe: "M", commune: "BUMBU 2",
+                    offrande: "PAS ENCORE" },
+
+                // CAMP LUKA: 2
+                { nom: "MANDALAKO", postnom: "IBULANA", prenom: "PLUTARD", sexe: "M", commune: "CAMP LUKA",
+                    offrande: "PAS ENCORE" },
+                { nom: "MATUZEYI", postnom: "NKENDA", prenom: "MOHAMED", sexe: "M", commune: "CAMP LUKA",
+                    offrande: "EN COURS" },
+
+                // GOMBE: 2
+                { nom: "KILOMBO", postnom: "TAMBO", prenom: "JONAS", sexe: "M", commune: "GOMBE",
+                offrande: "PAS ENCORE" },
+                { nom: "MALUNDAMA", postnom: "DIATI", prenom: "GRACE", sexe: "F", commune: "GOMBE",
+                offrande: "EN COURS" },
+
+                // KASA VUBU: 5
+                { nom: "KALAMBA", postnom: "TSHIMANGA", prenom: "DIEU MERCI", sexe: "M", commune: "KASA VUBU",
+                    offrande: "EN COURS" },
+                { nom: "MABOSO", postnom: "MAGBAU", prenom: "DEDE", sexe: "M", commune: "KASA VUBU",
+                    offrande: "PAS ENCORE" },
+                { nom: "NSIABAMFUMU", postnom: "MASIALA", prenom: "GRACE", sexe: "F", commune: "KASA VUBU",
+                    offrande: "PAS ENCORE" },
+                { nom: "NSIABAMFUMU", postnom: "NSILULU", prenom: "ESPOIDY", sexe: "F", commune: "KASA VUBU",
+                    offrande: "PAS ENCORE" },
+                { nom: "NSIABAMFUMU", postnom: "VANGU", prenom: "BENI", sexe: "M", commune: "KASA VUBU",
+                    offrande: "TERMINE" },
+
+                // KASANGULU: 2
+                { nom: "MAYILANDA", postnom: "KINANIMI", prenom: "LEWIS", sexe: "M", commune: "KASANGULU",
+                    offrande: "EN COURS" },
+                { nom: "NGOMA", postnom: "MAWAPUPA", prenom: "DIEU-MERCI", sexe: "M", commune: "KASANGULU",
+                    offrande: "TERMINE" },
+
+                // KIMBANSEKE: 17
+                { nom: "BITOTA", postnom: "MWABILA", prenom: "NANCY", sexe: "F", commune: "KIMBANSEKE",
+                    offrande: "PAS ENCORE" },
+                { nom: "KALALA", postnom: "KAPINGA", prenom: "ELYSEE", sexe: "F", commune: "KIMBANSEKE",
+                    offrande: "PAS ENCORE" },
+                { nom: "KALALA", postnom: "TSHIAMBULA", prenom: "SIMON", sexe: "M", commune: "KIMBANSEKE",
+                    offrande: "EN COURS" },
+                { nom: "KAPINGA", postnom: "KAPITENE", prenom: "VINGT DEUX", sexe: "F", commune: "KIMBANSEKE",
+                    offrande: "PAS ENCORE" },
+                { nom: "KAPINGA", postnom: "MBIYA", prenom: "CARINE", sexe: "F", commune: "KIMBANSEKE",
+                    offrande: "PAS ENCORE" },
+                { nom: "KASENGELA", postnom: "KAPIAMBA", prenom: "SARAH", sexe: "F", commune: "KIMBANSEKE",
+                    offrande: "TERMINE" },
+                { nom: "LONGO", postnom: "SEKO", prenom: "RICHARD", sexe: "M", commune: "KIMBANSEKE",
+                    offrande: "PAS ENCORE" },
+                { nom: "MBOMBU", postnom: "MBIYA", prenom: "SYLVIE", sexe: "F", commune: "KIMBANSEKE",
+                    offrande: "PAS ENCORE" },
+                { nom: "MPANZU", postnom: "MASIALA", prenom: "CELESTIN", sexe: "M", commune: "KIMBANSEKE",
+                    offrande: "TERMINE" },
+                { nom: "MUKENDI", postnom: "TSHIMENA", prenom: "ANDRE", sexe: "M", commune: "KIMBANSEKE",
+                    offrande: "PAS ENCORE" },
+                { nom: "MULUMBA", postnom: "KOLESHELA", prenom: "CRISPIN", sexe: "M", commune: "KIMBANSEKE",
+                    offrande: "PAS ENCORE" },
+                { nom: "MUNDENGU", postnom: "MUKALA", prenom: "MARIE", sexe: "F", commune: "KIMBANSEKE",
+                    offrande: "EN COURS" },
+                { nom: "MUNDENGU", postnom: "KAFUTI", prenom: "MARTHE", sexe: "F", commune: "KIMBANSEKE",
+                    offrande: "PAS ENCORE" },
+                { nom: "NDELELA", postnom: "KALONJI", prenom: "MARIE", sexe: "F", commune: "KIMBANSEKE",
+                    offrande: "EN COURS" },
+                { nom: "NDOLO", postnom: "MABELA", prenom: "SAMUEL", sexe: "M", commune: "KIMBANSEKE",
+                    offrande: "PAS ENCORE" },
+                { nom: "BILUALU", postnom: "KAZAYI", prenom: "JEAN CLAUDE", sexe: "M", commune: "KIMBANSEKE",
+                    offrande: "EN COURS" },
+                { nom: "LUSAKUMUNU", postnom: "KIEMBA", prenom: "ELIE", sexe: "M", commune: "KIMBANSEKE",
+                    offrande: "PAS ENCORE" },
+
+                // KINSHASA: 6
+                { nom: "KANYINDA", postnom: "BUSOLA", prenom: "MIKA", sexe: "M", commune: "KINSHASA",
+                    offrande: "PAS ENCORE" },
+                { nom: "MUKENDI", postnom: "KANYINDA", prenom: "SYLVAIN", sexe: "M", commune: "KINSHASA",
+                    offrande: "EN COURS" },
+                { nom: "BAKATUBIA", postnom: "BANKENGESHI", prenom: "BOB", sexe: "M", commune: "KINSHASA",
+                    offrande: "PAS ENCORE" },
+                { nom: "EKANYE", postnom: "DJADIKO", prenom: "MOISE", sexe: "M", commune: "KINSHASA",
+                    offrande: "PAS ENCORE" },
+                { nom: "KAZADI", postnom: "MUTOMBO", prenom: "REMY", sexe: "M", commune: "KINSHASA",
+                    offrande: "PAS ENCORE" },
+                { nom: "NSUNGU", postnom: "MU", prenom: "JEAN II", sexe: "M", commune: "KINSHASA",
+                offrande: "TERMINE" },
+
+                // KISENSO: 10
+                { nom: "BANKIAMA", postnom: "MUNDISILA", prenom: "MUZUNGU", sexe: "M", commune: "KISENSO",
+                    offrande: "PAS ENCORE" },
+                { nom: "BOME", postnom: "BOKOLI", prenom: "JERRY", sexe: "M", commune: "KISENSO",
+                offrande: "EN COURS" },
+                { nom: "FALANGA", postnom: "KANINA", prenom: "SERGE", sexe: "M", commune: "KISENSO",
+                    offrande: "PAS ENCORE" },
+                { nom: "KASONGO", postnom: "MAYUMA", prenom: "DJICKENS", sexe: "F", commune: "KISENSO",
+                    offrande: "EN COURS" },
+                { nom: "LOBOTA", postnom: "MOBOKO  NGOYI", prenom: "JUNIOR", sexe: "M", commune: "KISENSO",
+                    offrande: "PAS ENCORE" },
+                { nom: "MABIALA", postnom: "MWANDA", prenom: "YANNICK", sexe: "M", commune: "KISENSO",
+                    offrande: "PAS ENCORE" },
+                { nom: "NZITA", postnom: "KATENDI", prenom: "LONGI", sexe: "M", commune: "KISENSO",
+                offrande: "EN COURS" },
+                { nom: "NZUZI", postnom: "LONGO", prenom: "JEAN CLAUDE", sexe: "M", commune: "KISENSO",
+                    offrande: "EN COURS" },
+                { nom: "KALAWO", postnom: "NDANDANI", prenom: "CLAUDE", sexe: "M", commune: "KISENSO",
+                    offrande: "PAS ENCORE" },
+                { nom: "TSHIOWA", postnom: "KALOMBO", prenom: "PATRICK", sexe: "M", commune: "KISENSO",
+                    offrande: "EN COURS" },
+
+                // LIMETE: 40
+                { nom: "ANSIMBANDA", postnom: "MBATAYA", prenom: "IRENE", sexe: "F", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "BAKOLI", postnom: "LIONZO", prenom: "VALENTIN", sexe: "M", commune: "LIMETE",
+                offrande: "TERMINE" },
+                { nom: "BIRHANENWA", postnom: "BISUSA", prenom: "KAZADI", sexe: "M", commune: "LIMETE",
+                    offrande: "EN COURS" },
+                { nom: "EFANGALE", postnom: "ILUKU", prenom: "CEDRICK", sexe: "M", commune: "LIMETE",
+                    offrande: "EN COURS" },
+                { nom: "GIGUSA", postnom: "MUPONGOPONGO", prenom: "DOLLY", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "ILONGA", postnom: "EKOFO", prenom: "YVON", sexe: "M", commune: "LIMETE",
+                offrande: "EN COURS" },
+                { nom: "IPANI", postnom: "MUKANGE", prenom: "RACHEL", sexe: "F", commune: "LIMETE",
+                offrande: "EN COURS" },
+                { nom: "KABAMBA", postnom: "TSHITENGA", prenom: "SAMUEL", sexe: "M", commune: "LIMETE",
+                    offrande: "EN COURS" },
+                { nom: "KABUDYA", postnom: "MBAYA", prenom: "FELLY", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "KALENGA", postnom: "KANINDA", prenom: "ROSE", sexe: "F", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "KALU", postnom: "MOPUKU", prenom: "VELVINE", sexe: "F", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "KALUMBA", postnom: "KANYINDA", prenom: "CHANTAL", sexe: "F", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "KAMIYA", postnom: "BANGALA", prenom: "RODIN", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "KEMBO", postnom: "LANDU", prenom: "LADY", sexe: "F", commune: "LIMETE",
+                offrande: "EN COURS" },
+                { nom: "KEMBO", postnom: "KOKANI", prenom: "JUDITH", sexe: "F", commune: "LIMETE",
+                offrande: "EN COURS" },
+                { nom: "LONGO", postnom: "MBENZA", prenom: "ERNEST", sexe: "M", commune: "LIMETE",
+                offrande: "EN COURS" },
+                { nom: "LONYAMA", postnom: "NGONGA", prenom: "DENIS", sexe: "M", commune: "LIMETE",
+                offrande: "EN COURS" },
+                { nom: "LUBAMBA", postnom: "MBIKA", prenom: "PATRICK", sexe: "M", commune: "LIMETE",
+                    offrande: "EN COURS" },
+                { nom: "MANDE", postnom: "KABEYA", prenom: "JOSE", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "MAPEPE", postnom: "MAPOKO", prenom: "JUNIOR", sexe: "M", commune: "LIMETE",
+                offrande: "TERMINE" },
+                { nom: "MAVINGA", postnom: "KIALUNGILA", prenom: "LAURENCIA", sexe: "F", commune: "LIMETE",
+                    offrande: "EN COURS" },
+                { nom: "MBIYA", postnom: "NGOYI", prenom: "JACQUES", sexe: "M", commune: "LIMETE",
+                offrande: "EN COURS" },
+                { nom: "MBONGA", postnom: "NSELE", prenom: "FIDELE", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "MUAMBA", postnom: "TSHIMBALANGA", prenom: "BERRY", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "MUSAWU", postnom: "TSHIEPELA", prenom: "NANA", sexe: "F", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "MUSEKETI", postnom: "TAMUNDELE", prenom: "FELLY", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "NDOZO", postnom: "MULUMBA", prenom: "HERITIER", sexe: "M", commune: "LIMETE",
+                    offrande: "EN COURS" },
+                { nom: "NGANDU", postnom: "KALONJI", prenom: "REMY", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "NGOYA", postnom: "MADIMBA", prenom: "JEANNE", sexe: "F", commune: "LIMETE",
+                offrande: "TERMINE" },
+                { nom: "SINZAHERA", postnom: "GAMBA", prenom: "RAOUL TIMOTHEE", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "SUEKO", postnom: "LAMA", prenom: "ANDRE", sexe: "M", commune: "LIMETE",
+                offrande: "TERMINE" },
+                { nom: "TSHIAMALA", postnom: "KABAMBA", prenom: "BENEDICTE", sexe: "M", commune: "LIMETE",
+                    offrande: "EN COURS" },
+                { nom: "TSHIBANGILA", postnom: "KANYINDA", prenom: "BEN", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "TSHIEPELA", postnom: "MUKENDI", prenom: "GABY", sexe: "M", commune: "LIMETE",
+                offrande: "TERMINE" },
+                { nom: "IFONGI", postnom: "LABOLONDA", prenom: "HERITIER", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "LUABEYA", postnom: "KALAMBAYI", prenom: "RICHESSE", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "NDOYIPI", postnom: "BENGO", prenom: "BLAISE", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "NGANDU", postnom: "TSHILUMBA", prenom: "ZOE", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "NSIABAMFUMU", postnom: "NKEBI", prenom: "ARISTOTE", sexe: "M", commune: "LIMETE",
+                    offrande: "PAS ENCORE" },
+                { nom: "KAZAKU", postnom: "MANJI", prenom: "PHILIPPE", sexe: "M", commune: "LIMETE",
+                offrande: "TERMINE" },
+
+                // MA CAMPAGNE: 2
+                { nom: "KUNTSHIAKULA", postnom: "KAMALANDUA", prenom: "HUGO", sexe: "M", commune: "MA CAMPAGNE",
+                    offrande: "EN COURS" },
+                { nom: "LIONDJE", postnom: "MPONDA", prenom: "ROLLY", sexe: "M", commune: "MA CAMPAGNE",
+                    offrande: "PAS ENCORE" },
+
+                // MAKALA: 8
+                { nom: "BOSSA", postnom: "RICHE", prenom: "DIEU LE VEUT", sexe: "M", commune: "MAKALA",
+                    offrande: "TERMINE" },
+                { nom: "ELIYA", postnom: "BOMENGO", prenom: "HENRIETTE", sexe: "F", commune: "MAKALA",
+                    offrande: "TERMINE" },
+                { nom: "KALU", postnom: "DAVID", prenom: "HENOCK", sexe: "M", commune: "MAKALA",
+                offrande: "PAS ENCORE" },
+                { nom: "KIZIZI", postnom: "BAMPANGI", prenom: "NANCY", sexe: "F", commune: "MAKALA",
+                offrande: "EN COURS" },
+                { nom: "KUYANIKINA", postnom: "MAMPUYA", prenom: "GODARD", sexe: "M", commune: "MAKALA",
+                    offrande: "PAS ENCORE" },
+                { nom: "MABIALA", postnom: "BULEMBI", prenom: "HUGO", sexe: "M", commune: "MAKALA",
+                offrande: "EN COURS" },
+                { nom: "NSIMBA", postnom: "DIAMBOTE", prenom: "CHRISTIAN", sexe: "M", commune: "MAKALA",
+                    offrande: "PAS ENCORE" },
+                { nom: "TUSAMBA", postnom: "SIKI", prenom: "DJOUVA", sexe: "M", commune: "MAKALA",
+                    offrande: "PAS ENCORE" },
+
+                // MASINA: 7
+                { nom: "BUKASA", postnom: "BUKASA", prenom: "IDRISS", sexe: "M", commune: "MASINA",
+                    offrande: "PAS ENCORE" },
+                { nom: "ILUNGA", postnom: "KAPENA", prenom: "GASTON", sexe: "M", commune: "MASINA",
+                offrande: "TERMINE" },
+                { nom: "KAPANGA", postnom: "KIPIEBI", prenom: "MIKE", sexe: "M", commune: "MASINA",
+                offrande: "EN COURS" },
+                { nom: "LULOMBO", postnom: "EMMANUEL", prenom: "EMMANUEL", sexe: "M", commune: "MASINA",
+                    offrande: "EN COURS" },
+                { nom: "MANGOLA", postnom: "KITUSAKALALA", prenom: "HUGO", sexe: "M", commune: "MASINA",
+                    offrande: "PAS ENCORE" },
+                { nom: "MASUAKU", postnom: "BUNKATU", prenom: "JULLY", sexe: "M", commune: "MASINA",
+                    offrande: "PAS ENCORE" },
+                { nom: "NDUKA", postnom: "NDANDU", prenom: "ALIDHOR", sexe: "M", commune: "MASINA",
+                offrande: "EN COURS" },
+
+                // MATONGE: 14
+                { nom: "BADU", postnom: "TATY", prenom: "PEPE", sexe: "M", commune: "MATONGE",
+                offrande: "EN COURS" },
+                { nom: "BOLAKOFO", postnom: "BOLANGA", prenom: "EMANI", sexe: "M", commune: "MATONGE",
+                    offrande: "PAS ENCORE" },
+                { nom: "KALONJI", postnom: "MATUNGULI", prenom: "JANVIER", sexe: "M", commune: "MATONGE",
+                    offrande: "TERMINE" },
+                { nom: "KITEMOKO", postnom: "VENDA", prenom: "KIM", sexe: "M", commune: "MATONGE",
+                offrande: "EN COURS" },
+                { nom: "KUKEMBILA", postnom: "ESPERANCE", prenom: "TITHI", sexe: "F", commune: "MATONGE",
+                    offrande: "EN COURS" },
+                { nom: "KUSULUKA", postnom: "LUMENGI", prenom: "JEANCY", sexe: "M", commune: "MATONGE",
+                    offrande: "PAS ENCORE" },
+                { nom: "MPIANA", postnom: "WA MPIANA", prenom: "ALAIN", sexe: "M", commune: "MATONGE",
+                    offrande: "PAS ENCORE" },
+                { nom: "MUTOMBO", postnom: "LUFULWABO", prenom: "MARTIN", sexe: "M", commune: "MATONGE",
+                    offrande: "EN COURS" },
+                { nom: "MUTOMBO", postnom: "LUSAMBA", prenom: "NOELLA", sexe: "F", commune: "MATONGE",
+                    offrande: "PAS ENCORE" },
+                { nom: "MUTOMBO", postnom: "MUSAWU", prenom: "GERMAIN", sexe: "M", commune: "MATONGE",
+                    offrande: "PAS ENCORE" },
+                { nom: "NGOMBA", postnom: "KAZADI", prenom: "REGINE", sexe: "F", commune: "MATONGE",
+                offrande: "EN COURS" },
+                { nom: "SINZIDI", postnom: "MUSEPELE", prenom: "CLAUDINE", sexe: "F", commune: "MATONGE",
+                    offrande: "PAS ENCORE" },
+                { nom: "TSHIBANGU", postnom: "MUYA", prenom: "MANIX", sexe: "M", commune: "MATONGE",
+                offrande: "TERMINE" },
+                { nom: "TUSIKAMA", postnom: "LAMBIKONGO", prenom: "ESTHER", sexe: "F", commune: "MATONGE",
+                    offrande: "TERMINE" },
+
+                // MBANZA LEMBA: 11
+                { nom: "BOLUMBU", postnom: "LOKOKA", prenom: "NOELLA", sexe: "F", commune: "MBANZA LEMBA",
+                    offrande: "EN COURS" },
+                { nom: "DIMATONDO", postnom: "WA DIMATONDO", prenom: "JEANCY", sexe: "M", commune: "MBANZA LEMBA",
+                    offrande: "PAS ENCORE" },
+                { nom: "KALAKI", postnom: "MAKASILA", prenom: "JEANNINE", sexe: "F", commune: "MBANZA LEMBA",
+                    offrande: "EN COURS" },
+                { nom: "KALALA", postnom: "TSHIMBALANGA", prenom: "ROCKY", sexe: "M", commune: "MBANZA LEMBA",
+                    offrande: "PAS ENCORE" },
+                { nom: "KANDE", postnom: "WA KANDE", prenom: "MARCEL", sexe: "M", commune: "MBANZA LEMBA",
+                    offrande: "EN COURS" },
+                { nom: "KASONGA", postnom: "MUKUNA", prenom: "JOEL", sexe: "M", commune: "MBANZA LEMBA",
+                    offrande: "PAS ENCORE" },
+                { nom: "MANYONGA", postnom: "KARUNGA", prenom: "JACKY", sexe: "F", commune: "MBANZA LEMBA",
+                    offrande: "EN COURS" },
+                { nom: "MUSAWU", postnom: "MUSAWU", prenom: "CLEMENT", sexe: "M", commune: "MBANZA LEMBA",
+                    offrande: "EN COURS" },
+                { nom: "MUSAWU", postnom: "KASHIRUMBA", prenom: "MARTINIS", sexe: "M", commune: "MBANZA LEMBA",
+                    offrande: "PAS ENCORE" },
+                { nom: "MUSAWU", postnom: "MEMORIAL", prenom: "MALOWA", sexe: "F", commune: "MBANZA LEMBA",
+                    offrande: "PAS ENCORE" },
+                { nom: "BUKASA", postnom: "TSHIABUKOLA", prenom: "DANIEL", sexe: "M", commune: "MBANZA LEMBA",
+                    offrande: "EN COURS" },
+
+                // MONT NGAFULA: 7
+                { nom: "DIOMI", postnom: "PULULU", prenom: "YANNICK", sexe: "M", commune: "MONT NGAFULA",
+                    offrande: "TERMINE" },
+                { nom: "IMBUNGU", postnom: "OLONAMPEM", prenom: "BELOTHY", sexe: "F", commune: "MONT NGAFULA",
+                    offrande: "PAS ENCORE" },
+                { nom: "MIANGU", postnom: "NSEKA", prenom: "HARDY", sexe: "M", commune: "MONT NGAFULA",
+                    offrande: "PAS ENCORE" },
+                { nom: "NABINA", postnom: "ITINZAGO", prenom: "JOSEPH", sexe: "M", commune: "MONT NGAFULA",
+                    offrande: "TERMINE" },
+                { nom: "NSUMBU", postnom: "SEVELO", prenom: "MAMOU", sexe: "F", commune: "MONT NGAFULA",
+                    offrande: "EN COURS" },
+                { nom: "SONIA", postnom: "", prenom: "MARIAM", sexe: "F", commune: "MONT NGAFULA",
+                    offrande: "PAS ENCORE" },
+                { nom: "BINDALA", postnom: "MAKILA", prenom: "VICTORINE", sexe: "F", commune: "MONT NGAFULA",
+                    offrande: "EN COURS" },
+
+                // NDJILI 1: 10
+                { nom: "FUKIAWU", postnom: "NSEMI", prenom: "PATRICK", sexe: "M", commune: "NDJILI 1",
+                    offrande: "EN COURS" },
+                { nom: "KUZOMA", postnom: "KUNSEKA", prenom: "JUNIOR", sexe: "M", commune: "NDJILI 1",
+                    offrande: "EN COURS" },
+                { nom: "LANDU", postnom: "DIKUMBA", prenom: "PATRICK", sexe: "M", commune: "NDJILI 1",
+                    offrande: "PAS ENCORE" },
+                { nom: "MBOMA", postnom: "KIENGA", prenom: "ARMAND", sexe: "M", commune: "NDJILI 1",
+                offrande: "TERMINE" },
+                { nom: "MUEPU", postnom: "MUEPU", prenom: "ANDRE", sexe: "M", commune: "NDJILI 1",
+                offrande: "EN COURS" },
+                { nom: "PALA", postnom: "WA PALA", prenom: "CHRISTIAN", sexe: "M", commune: "NDJILI 1",
+                    offrande: "PAS ENCORE" },
+                { nom: "BAYA", postnom: "LANDRY", prenom: "JUNIOR", sexe: "M", commune: "NDJILI 1",
+                    offrande: "PAS ENCORE" },
+                { nom: "MAFUTA", postnom: "NZINGA", prenom: "ANNE MARIE", sexe: "F", commune: "NDJILI 1",
+                    offrande: "PAS ENCORE" },
+                { nom: "TSHIASHI", postnom: "KANDE", prenom: "TATY", sexe: "F", commune: "NDJILI 1",
+                offrande: "EN COURS" },
+                { nom: "MADIEDIKA", postnom: "", prenom: "EUGENE", sexe: "M", commune: "NDJILI 1",
+                    offrande: "EN COURS" },
+
+                // NDJILI 2: 16
+                { nom: "BAFUIDINSONI", postnom: "SOZA", prenom: "JORDAN", sexe: "M", commune: "NDJILI 2",
+                    offrande: "EN COURS" },
+                { nom: "BAFUIDINSONI", postnom: "KIAMBIAVANGA", prenom: "JORTINA", sexe: "F", commune: "NDJILI 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "BILONGO", postnom: "ZOLANA", prenom: "BILSON", sexe: "M", commune: "NDJILI 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "DIKALA", postnom: "NKOBA", prenom: "ASIA", sexe: "M", commune: "NDJILI 2",
+                offrande: "EN COURS" },
+                { nom: "MATUMONA", postnom: "LUNTADILA", prenom: "ALAIN", sexe: "M", commune: "NDJILI 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "MATUMONA", postnom: "LATU", prenom: "ALAIN", sexe: "M", commune: "NDJILI 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "NETI", postnom: "MUKANU", prenom: "GLODI", sexe: "M", commune: "NDJILI 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "SOZA", postnom: "NDAKALA", prenom: "DAVID", sexe: "M", commune: "NDJILI 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "SOZA", postnom: "TICHICK", prenom: "NOEL", sexe: "M", commune: "NDJILI 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "BIBILA", postnom: "KABOMA", prenom: "ARISTOTE", sexe: "M", commune: "NDJILI 2",
+                    offrande: "EN COURS" },
+                { nom: "BIBILA", postnom: "KABOMA", prenom: "PATY", sexe: "M", commune: "NDJILI 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "BIBILA", postnom: "YOKA", prenom: "BENEDICTE", sexe: "F", commune: "NDJILI 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "FUAKUMPUTU", postnom: "NDANDANI", prenom: "JILVA", sexe: "M", commune: "NDJILI 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "LONGO", postnom: "BOKETSHU", prenom: "CLOVIS", sexe: "M", commune: "NDJILI 2",
+                    offrande: "TERMINE" },
+                { nom: "MATUNAMONA", postnom: "TULUKA", prenom: "THEO", sexe: "M", commune: "NDJILI 2",
+                    offrande: "PAS ENCORE" },
+                { nom: "DIKALA", postnom: "", prenom: "MIPHIE", sexe: "F", commune: "NDJILI 2",
+                offrande: "EN COURS" },
+
+                // NGALIEMA: 8
+                { nom: "DIAMBU", postnom: "SOKI KADY", prenom: "ALPHA", sexe: "M", commune: "NGALIEMA",
+                    offrande: "PAS ENCORE" },
+                { nom: "KASONGO", postnom: "NGINDU", prenom: "NICO", sexe: "M", commune: "NGALIEMA",
+                    offrande: "PAS ENCORE" },
+                { nom: "MAWETE", postnom: "NTOYA", prenom: "ODON", sexe: "M", commune: "NGALIEMA",
+                    offrande: "PAS ENCORE" },
+                { nom: "MBIANGA", postnom: "MBUMBA", prenom: "SERGE", sexe: "M", commune: "NGALIEMA",
+                    offrande: "PAS ENCORE" },
+                { nom: "MUBWISI", postnom: "MAMONA", prenom: "ABEL", sexe: "M", commune: "NGALIEMA",
+                offrande: "EN COURS" },
+                { nom: "ASUKA", postnom: "ANDIYA", prenom: "VINCENT", sexe: "M", commune: "NGALIEMA",
+                    offrande: "PAS ENCORE" },
+                { nom: "KIMFUTA", postnom: "LEZI", prenom: "CHRISTIAN", sexe: "M", commune: "NGALIEMA",
+                    offrande: "PAS ENCORE" },
+                { nom: "NSIMBA", postnom: "NYUMBA", prenom: "PABLO", sexe: "M", commune: "NGALIEMA",
+                    offrande: "PAS ENCORE" },
+
+                // NSELE: 8
+                { nom: "BADIBANGA", postnom: "NGALULA", prenom: "BRUNCH", sexe: "F", commune: "NSELE",
+                    offrande: "TERMINE" },
+                { nom: "KABWENGE", postnom: "MUSUNGU", prenom: "SERGE", sexe: "M", commune: "NSELE",
+                    offrande: "PAS ENCORE" },
+                { nom: "KAZI", postnom: "NZANZU", prenom: "REAGAN", sexe: "M", commune: "NSELE",
+                offrande: "EN COURS" },
+                { nom: "KISAFU", postnom: "KINGUDI", prenom: "ALAIN", sexe: "M", commune: "NSELE",
+                offrande: "EN COURS" },
+                { nom: "KISAFU", postnom: "LIBONDO", prenom: "VANESSA", sexe: "F", commune: "NSELE",
+                offrande: "EN COURS" },
+                { nom: "MWANZA", postnom: "KALENGA", prenom: "PHILEMON", sexe: "M", commune: "NSELE",
+                offrande: "TERMINE" },
+                { nom: "NENKENTO", postnom: "MANTIMA", prenom: "JEROME", sexe: "M", commune: "NSELE",
+                    offrande: "PAS ENCORE" },
+                { nom: "SALABANGI", postnom: "MAGAYO  KOSSI", prenom: "THOMAS", sexe: "M", commune: "NSELE",
+                    offrande: "TERMINE" },
+
+                // SANGA MAMBA: 3
+                { nom: "MAYAMBA", postnom: "MALEWO", prenom: "ROSSY", sexe: "M", commune: "SANGA MAMBA",
+                    offrande: "PAS ENCORE" },
+                { nom: "NDEFI", postnom: "LUKETAMO", prenom: "STONE", sexe: "M", commune: "SANGA MAMBA",
+                    offrande: "EN COURS" },
+                { nom: "NSANGA", postnom: "MALEWO", prenom: "ALPHY", sexe: "F", commune: "SANGA MAMBA",
+                    offrande: "PAS ENCORE" },
+
+                // SELEMBAO: 10
+                { nom: "BOLO", postnom: "MAFUTA", prenom: "CHANCELLEVIE", sexe: "F", commune: "SELEMBAO",
+                    offrande: "PAS ENCORE" },
+                { nom: "DUMBI", postnom: "MAVINGA", prenom: "JOEL", sexe: "M", commune: "SELEMBAO",
+                    offrande: "PAS ENCORE" },
+                { nom: "KABONGO", postnom: "KALONJI", prenom: "RACHIDI", sexe: "M", commune: "SELEMBAO",
+                    offrande: "EN COURS" },
+                { nom: "KAYEMBE", postnom: "MATAMBA", prenom: "VICTOR", sexe: "M", commune: "SELEMBAO",
+                    offrande: "EN COURS" },
+                { nom: "KWASISA", postnom: "NTANGU", prenom: "TONTON", sexe: "M", commune: "SELEMBAO",
+                    offrande: "PAS ENCORE" },
+                { nom: "LONDA", postnom: "LUZOLO MADIATA", prenom: "RICKY", sexe: "M", commune: "SELEMBAO",
+                    offrande: "EN COURS" },
+                { nom: "MANDIANGU", postnom: "DIFIMA", prenom: "IDRISS", sexe: "M", commune: "SELEMBAO",
+                    offrande: "PAS ENCORE" },
+                { nom: "YINAMAMBU", postnom: "DIAKOTA", prenom: "GAGA", sexe: "M", commune: "SELEMBAO",
+                    offrande: "PAS ENCORE" },
+                { nom: "ZOMBO", postnom: "DUMBI", prenom: "BENITO", sexe: "M", commune: "SELEMBAO",
+                offrande: "EN COURS" },
+                { nom: "BUDIONGO", postnom: "NDOMBASI", prenom: "BIENVENU", sexe: "M", commune: "SELEMBAO",
+                    offrande: "EN COURS" }
+            ];
+
+            // ============================================================
+            // ÉTAT DE L'APPLICATION
+            // ============================================================
+            let currentSort = { field: 'index', direction: 'asc' };
+            let allCandidats = candidatsData.map((c, i) => ({ ...c, _index: i + 1 }));
+
+            // ============================================================
+            // ÉLÉMENTS DOM
+            // ============================================================
+            const searchInput = document.getElementById('searchInput');
+            const filterCommune = document.getElementById('filterCommune');
+            const filterSexe = document.getElementById('filterSexe');
+            const filterOffrande = document.getElementById('filterOffrande');
+            const btnReset = document.getElementById('btnReset');
+            const tableBody = document.getElementById('tableBody');
+            const noResults = document.getElementById('noResults');
+            const resultsCount = document.getElementById('resultsCount');
+            const headerTotal = document.getElementById('headerTotal');
+            const tableScroll = document.getElementById('tableScroll');
+            const theadThs = document.querySelectorAll('thead th[data-sort]');
+
+            // Stats elements
+            const statTotal = document.getElementById('statTotal');
+            const statHommes = document.getElementById('statHommes');
+            const statFemmes = document.getElementById('statFemmes');
+            const statPasEncore = document.getElementById('statPasEncore');
+            const statEnCours = document.getElementById('statEnCours');
+            const statTermine = document.getElementById('statTermine');
+
+            // ============================================================
+            // INITIALISATION DES FILTRES
+            // ============================================================
+            function populateCommuneFilter() {
+                const communes = [...new Set(allCandidats.map(c => c.commune))].sort();
+                communes.forEach(commune => {
+                    const option = document.createElement('option');
+                    option.value = commune;
+                    option.textContent = commune;
+                    filterCommune.appendChild(option);
+                });
+            }
+
+            // ============================================================
+            // FONCTIONS DE FILTRAGE
+            // ============================================================
+            function getFilteredData() {
+                const searchTerm = searchInput.value.toLowerCase().trim();
+                const communeFilter = filterCommune.value;
+                const sexeFilter = filterSexe.value;
+                const offrandeFilter = filterOffrande.value;
+
+                return allCandidats.filter(c => {
+                    // Recherche textuelle
+                    if (searchTerm) {
+                        const searchFields = [c.nom, c.postnom, c.prenom, c.commune].map(f =>
+                            f.toLowerCase());
+                        if (!searchFields.some(f => f.includes(searchTerm))) {
+                            return false;
+                        }
+                    }
+                    // Filtre commune
+                    if (communeFilter && c.commune !== communeFilter) return false;
+                    // Filtre sexe
+                    if (sexeFilter && c.sexe !== sexeFilter) return false;
+                    // Filtre offrande
+                    if (offrandeFilter && c.offrande !== offrandeFilter) return false;
+                    return true;
+                });
+            }
+
+            // ============================================================
+            // FONCTIONS DE TRI
+            // ============================================================
+            function sortData(data, field, direction) {
+                return [...data].sort((a, b) => {
+                    let valA, valB;
+                    if (field === 'index') {
+                        valA = a._index;
+                        valB = b._index;
+                    } else {
+                        valA = (a[field] || '').toLowerCase();
+                        valB = (b[field] || '').toLowerCase();
+                    }
+                    if (valA < valB) return direction === 'asc' ? -1 : 1;
+                    if (valA > valB) return direction === 'asc' ? 1 : -1;
+                    return 0;
+                });
+            }
+
+            // ============================================================
+            // RENDU DU TABLEAU
+            // ============================================================
+            function renderTable() {
+                let filtered = getFilteredData();
+                filtered = sortData(filtered, currentSort.field, currentSort.direction);
+
+                tableBody.innerHTML = '';
+
+                if (filtered.length === 0) {
+                    noResults.style.display = 'block';
+                    tableScroll.querySelector('table').style.display = 'none';
+                } else {
+                    noResults.style.display = 'none';
+                    tableScroll.querySelector('table').style.display = '';
+                    filtered.forEach((c, idx) => {
+                        const tr = document.createElement('tr');
+                        const offrandeClass = c.offrande === 'PAS ENCORE' ? 'pas-encore' : c
+                            .offrande === 'EN COURS' ? 'en-cours' : 'termine';
+                        const sexeClass = c.sexe === 'M' ? 'm' : 'f';
+                        const postnomDisplay = c.postnom || '—';
+
+                        tr.innerHTML = `
+                            <td class="row-num">${idx + 1}</td>
+                            <td><strong>${escapeHTML(c.nom)}</strong></td>
+                            <td>${escapeHTML(postnomDisplay)}</td>
+                            <td>${escapeHTML(c.prenom)}</td>
+                            <td style="text-align:center;"><span class="sexe-badge ${sexeClass}">${c.sexe}</span></td>
+                            <td><span class="commune-badge">${escapeHTML(c.commune)}</span></td>
+                            <td><span class="offrande-badge ${offrandeClass}">${c.offrande}</span></td>
+                        `;
+                        tableBody.appendChild(tr);
+                    });
+                }
+
+                // Mise à jour des compteurs
+                updateCounts(filtered);
+            }
+
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // ============================================================
+            // MISE À JOUR DES STATISTIQUES
+            // ============================================================
+            function updateCounts(filtered) {
+                const count = filtered.length;
+                resultsCount.innerHTML = 'Affichage : <strong>' + count + '</strong> candidat' + (count !== 1 ? 's' :
+                    '');
+                headerTotal.textContent = 'Total: ' + count;
+
+                // Statistiques globales (sur toutes les données, pas seulement filtrées)
+                const all = allCandidats;
+                statTotal.textContent = all.length;
+                statHommes.textContent = all.filter(c => c.sexe === 'M').length;
+                statFemmes.textContent = all.filter(c => c.sexe === 'F').length;
+                statPasEncore.textContent = all.filter(c => c.offrande === 'PAS ENCORE').length;
+                statEnCours.textContent = all.filter(c => c.offrande === 'EN COURS').length;
+                statTermine.textContent = all.filter(c => c.offrande === 'TERMINE').length;
+            }
+
+            function updateAllStats() {
+                const filtered = getFilteredData();
+                updateCounts(filtered);
+            }
+
+            // ============================================================
+            // GESTION DU TRI SUR LES EN-TÊTES
+            // ============================================================
+            theadThs.forEach(th => {
+                th.addEventListener('click', () => {
+                    const field = th.getAttribute('data-sort');
+                    if (currentSort.field === field) {
+                        currentSort.direction = currentSort.direction === 'asc' ? 'desc' :
+                        'asc';
+                    } else {
+                        currentSort.field = field;
+                        currentSort.direction = 'asc';
+                    }
+                    // Mise à jour visuelle des en-têtes
+                    theadThs.forEach(t => {
+                        t.classList.remove('sorted', 'sorted-asc', 'sorted-desc');
+                    });
+                    th.classList.add('sorted');
+                    th.classList.add(currentSort.direction === 'desc' ? 'sorted-desc' :
+                        'sorted-asc');
+                    // Mise à jour des flèches
+                    theadThs.forEach(t => {
+                        const arrow = t.querySelector('.sort-arrow');
+                        if (arrow) arrow.textContent = '▲';
+                    });
+                    const arrow = th.querySelector('.sort-arrow');
+                    if (arrow) {
+                        arrow.textContent = currentSort.direction === 'asc' ? '▲' : '▼';
+                    }
+                    renderTable();
+                });
+            });
+
+            // ============================================================
+            // ÉCOUTEURS D'ÉVÉNEMENTS
+            // ============================================================
+            searchInput.addEventListener('input', () => {
+                renderTable();
+            });
+
+            filterCommune.addEventListener('change', () => {
+                renderTable();
+            });
+
+            filterSexe.addEventListener('change', () => {
+                renderTable();
+            });
+
+            filterOffrande.addEventListener('change', () => {
+                renderTable();
+            });
+
+            btnReset.addEventListener('click', () => {
+                searchInput.value = '';
+                filterCommune.value = '';
+                filterSexe.value = '';
+                filterOffrande.value = '';
+                currentSort = { field: 'index', direction: 'asc' };
+                theadThs.forEach(t => {
+                    t.classList.remove('sorted', 'sorted-asc', 'sorted-desc');
+                    const arrow = t.querySelector('.sort-arrow');
+                    if (arrow) arrow.textContent = '▲';
+                });
+                const firstTh = document.querySelector('thead th[data-sort="index"]');
+                if (firstTh) {
+                    firstTh.classList.add('sorted', 'sorted-asc');
+                    const arrow = firstTh.querySelector('.sort-arrow');
+                    if (arrow) arrow.textContent = '▲';
+                }
+                renderTable();
+                searchInput.focus();
+            });
+
+            // ============================================================
+            // INITIALISATION
+            // ============================================================
+            function init() {
+                populateCommuneFilter();
+                // Marquer la colonne de tri par défaut
+                const defaultTh = document.querySelector('thead th[data-sort="index"]');
+                if (defaultTh) {
+                    defaultTh.classList.add('sorted', 'sorted-asc');
+                    const arrow = defaultTh.querySelector('.sort-arrow');
+                    if (arrow) arrow.textContent = '▲';
+                }
+                renderTable();
+                updateAllStats();
+            }
+
+            init();
+
+            console.log('✅ Application chargée avec ' + allCandidats.length + ' candidats.');
+            console.log('📊 Communes : ' + [...new Set(allCandidats.map(c => c.commune))].length);
+            console.log('👥 Hommes : ' + allCandidats.filter(c => c.sexe === 'M').length + ' | Femmes : ' +
+                allCandidats.filter(c => c.sexe === 'F').length);
+            console.log('💳 Pas Encore : ' + allCandidats.filter(c => c.offrande === 'PAS ENCORE').length +
+                ' | En Cours : ' + allCandidats.filter(c => c.offrande === 'EN COURS').length +
+                ' | Terminé : ' + allCandidats.filter(c => c.offrande === 'TERMINE').length);
+        })();
+    </script>
+</body>
+</html>
